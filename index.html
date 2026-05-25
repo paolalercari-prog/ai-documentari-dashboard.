@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Documentari - Dashboard</title>
+    <!-- Bootstrap per design responsive -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Iconhe Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .section-card {
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .section-title {
+            padding: 15px 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border-bottom: 1px solid #f1f3f5;
+        }
+        .section-content {
+            padding: 20px;
+        }
+        .form-control:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.1);
+        }
+        .btn-generate {
+            background-color: #0d6efd;
+            color: white;
+            font-weight: 600;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            width: 100%;
+            transition: background-color 0.2s;
+        }
+        .btn-generate:disabled {
+            background-color: #6c757d;
+            cursor: not-allowed;
+        }
+        .btn-generate:hover:not(:disabled) {
+            background-color: #0b5ed7;
+        }
+        .placeholder-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            pointer-events: none;
+            transition: all 0.2s;
+        }
+        .form-control:focus + .placeholder-text,
+        .form-control:not(:placeholder-shown) + .placeholder-text {
+            top: -8px;
+            left: 12px;
+            background-color: white;
+            padding: 0 5px;
+            font-size: 0.75rem;
+            color: #0d6efd;
+        }
+        .input-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid p-3 p-md-4">
+        <!-- Header -->
+        <header class="mb-4">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-film fs-1 text-primary me-2"></i>
+                <h1 class="h3 mb-0 fw-bold">AI Documentari</h1>
+            </div>
+        </header>
+
+        <main>
+            <!-- Sezione Informazioni Base -->
+            <div class="section-card">
+                <div class="section-title">INFORMAZIONI BASE</div>
+                <div class="section-content">
+                    <div class="mb-3">
+                        <div class="input-container">
+                            <input type="text" id="titolo" class="form-control" placeholder=" ">
+                            <label class="placeholder-text">Titolo del Documentario</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-secondary mb-1">Stile del Documentario</label>
+                        <select id="stile" class="form-select rounded-3">
+                            <option value="storico">Storico</option>
+                            <option value="scientifico">Scientifico</option>
+                            <option value="narrativo">Narrativo</option>
+                            <option value="personalizzato">Personalizzato</option>
+                        </select>
+                    </div>
+
+                    <div id="stilePersonalizzatoContainer" class="mb-3 d-none">
+                        <div class="input-container">
+                            <input type="text" id="stilePersonalizzato" class="form-control" placeholder=" ">
+                            <label class="placeholder-text">Prompt Stile Personalizzato (es. "Documentario di natura, colori caldi")</label>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="input-container">
+                                <input type="text" id="durata" class="form-control" placeholder=" ">
+                                <label class="placeholder-text">Durata Prevista (es. 45 min)</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-secondary mb-1">Lingua</label>
+                            <select id="lingua" class="form-select rounded-3">
+                                <option value="it">Italiano</option>
+                                <option value="en">Inglese</option>
+                                <option value="es">Spagnolo</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sezione Prompt -->
+            <div class="section-card">
+                <div class="section-title">PROMPT E CONTENUTO</div>
+                <div class="section-content">
+                    <div class="mb-3">
+                        <label class="form-label small text-secondary mb-1">Copione o Prompt per il Testo</label>
+                        <textarea id="copione" class="form-control" rows="5" placeholder="Incolla il copione completo o scrivi un prompt per generarlo automaticamente..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="input-container">
+                            <input type="text" id="promptVocale" class="form-control" placeholder=" ">
+                            <label class="placeholder-text">Prompt Stile Vocale (es. "Voce profonda, tono narrativo")</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="input-container">
+                            <input type="text" id="promptTitoli" class="form-control" placeholder=" ">
+                            <label class="placeholder-text">Prompt Titoli/Sottotitoli (es. "Font serif, animazione morbida")</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sezione Configurazioni -->
+            <div class="section-card">
+                <div class="section-title">CONFIGURAZIONI AVANZATE</div>
+                <div class="section-content">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="immaginiAI" checked>
+                        <label class="form-check-label" for="immaginiAI">
+                            Genera immagini con AI
+                        </label>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="clipStock">
+                        <label class="form-check-label" for="clipStock">
+                            Usa clip stock integrate
+                        </label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-secondary mb-1">Velocità Voce: <span id="velocitaValore">1.0</span>x</label>
+                        <input type="range" class="form-range" id="velocita" min="0.5" max="2.0" step="0.1" value="1.0">
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="sottotitoli" checked>
+                        <label class="form-check-label" for="sottotitoli">
+                            Aggiungi sottotitoli automatici
+                        </label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small text-secondary mb-1">Tema Colori</label>
+                        <select id="tema" class="form-select rounded-3">
+                            <option value="scuro">Scuro</option>
+                            <option value="chiaro">Chiaro</option>
+                            <option value="automatico">Automatico</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sezione Salvataggio -->
+            <div class="section-card">
+                <div class="section-title">SALVA E ESPORTA</div>
+                <div class="section-content">
+                    <div class="mb-3">
+                        <div class="input-container">
+                            <input type="text" id="nomeFile" class="form-control" placeholder=" ">
+                            <label class="placeholder-text">Nome File di Output (es. "Documentario_Rinascimento")</label>
+                        </div>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="icloud" checked>
+                        <label class="form-check-label" for="icloud">
+                            Salva su cloud (se disponibile)
+                        </label>
+                    </div>
+
+                    <button id="btnGenera" class="btn-generate" disabled>
+                        <i class="bi bi-play-circle me-2"></i>AVVIA GENERAZIONE
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer class="mt-5 text-center text-secondary small">
+            <p>AI Documentari Tool • Tutti i dati sono gestiti localmente nel tuo dispositivo</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript per interazioni -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Riferimenti agli elementi
+        const stileSelect = document.getElementById('stile');
+        const stilePersonalizzatoContainer = document.getElementById('stilePersonalizzatoContainer');
+        const velocitaSlider = document.getElementById('velocita');
+        const velocitaValore = document.getElementById('velocitaValore');
+        const titoloInput = document.getElementById('titolo');
+        const copioneInput = document.getElementById('copione');
+        const nomeFileInput = document.getElementById('nomeFile');
+        const btnGenera = document.getElementById('btnGenera');
+        const clipStockCheck = document.getElementById('clipStock');
+        const immaginiAICheck = document.getElementById('immaginiAI');
+
+        // Mostra/nasconde campo stile personalizzato
+        stileSelect.addEventListener('change', () => {
+            if (stileSelect.value === 'personalizzato') {
+                stilePersonalizzatoContainer.classList.remove('d-none');
+            } else {
+                stilePersonalizzatoContainer.classList.add('d-none');
+            }
+        });
+
+        // Aggiorna valore velocità voce
+        velocitaSlider.addEventListener('input', () => {
+            velocitaValore.textContent = velocitaSlider.value;
+        });
+
+        // Disabilita clip stock se non sono abilitate le immagini AI
+        immaginiAICheck.addEventListener('change', () => {
+            clipStockCheck.disabled = !immaginiAICheck.checked;
+            if (!immaginiAICheck.checked) {
+                clipStockCheck.checked = false;
+            }
+        });
+
+        // Abilita pulsante solo se campi obbligatori sono compilati
+        function controllaCampi() {
+            const titoloValido = titoloInput.value.trim() !== '';
+            const copioneValido = copioneInput.value.trim() !== '';
+            const nomeFileValido = nomeFileInput.value.trim() !== '';
+            btnGenera.disabled = !(titoloValido && copioneValido && nomeFileValido);
+        }
+
+        // Aggiungi listener ai campi obbligatori
+        titoloInput.addEventListener('input', controllaCampi);
+        copioneInput.addEventListener('input', controllaCampi);
+        nomeFileInput.addEventListener('input', controllaCampi);
+
+        // Azione al click del pulsante
+        btnGenera.addEventListener('click', () => {
+            // Raccolgi tutti i dati inseriti
+            const datiDocumentario = {
+                titolo: titoloInput.value,
+                stile: stileSelect.value,
+                stilePersonalizzato: document.getElementById('stilePersonalizzato')?.value || '',
+                durata: durataInput.value,
+                lingua: linguaSelect.value,
+                copione: copioneInput.value,
+                promptVocale: promptVocaleInput.value,
+                promptTitoli: promptTitoliInput.value,
+                usaImmaginiAI: immaginiAICheck.checked,
+                usaClipStock: clipStockCheck.checked,
+                velocitaVoce: velocitaSlider.value,
+                aggiungiSottotitoli: sottotitoliCheck.checked,
+                tema: temaSelect.value,
+                nomeFile: nomeFileInput.value,
+                salvaSuCloud: icloudCheck.checked
+            };
+
+            // Qui puoi aggiungere il codice per inviare i dati a un server o processarli
+            alert('Generazione avviata!\nDati raccolti: ' + JSON.stringify(datiDocumentario, null, 2));
+        });
+    </script>
+</body>
+</html>
